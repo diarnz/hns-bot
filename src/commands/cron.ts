@@ -52,7 +52,10 @@ export function registerCron(app: any) {
         if (config.lastPublishMonth !== currentMonth) {
           const publishData = { ...syncLegacyApprovalFields("PUBLISHED"), isLocked: true };
           await prisma.submission.updateMany({
-            where: { month: currentMonth, ...submissionEligibleForPublish() },
+            where: {
+              month: { lte: currentMonth },
+              ...submissionEligibleForPublish(),
+            },
             data: publishData as any,
           });
 

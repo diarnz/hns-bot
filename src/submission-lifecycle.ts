@@ -59,6 +59,34 @@ export function submissionEligibleForPublish(): {
   };
 }
 
+/** Rows visible on home, members hub, and public profiles (published archive + approved backlog). */
+export function portfolioVisibleStatusWhere(): {
+  OR: Array<
+    | { submissionStatus: "PUBLISHED" }
+    | { submissionStatus: "APPROVED" }
+    | { AND: [{ submissionStatus: null }, { revealed: true }] }
+    | { AND: [{ submissionStatus: null }, { isApproved: true }] }
+  >;
+} {
+  return {
+    OR: [
+      { submissionStatus: "PUBLISHED" },
+      { submissionStatus: "APPROVED" },
+      { AND: [{ submissionStatus: null }, { revealed: true }] },
+      { AND: [{ submissionStatus: null }, { isApproved: true }] },
+    ],
+  };
+}
+
+export function portfolioMonthFilter(
+  phase: string,
+  currentMonth: string,
+): { lte: string } | { lt: string } {
+  return phase === "PUBLISH" || phase === "POST_PUBLISH"
+    ? { lte: currentMonth }
+    : { lt: currentMonth };
+}
+
 /** Approved / published / legacy-approved rows — use for winner picks after publish day. */
 export function submissionEligibleForWinnerPick(): {
   OR: Array<

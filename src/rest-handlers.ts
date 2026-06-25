@@ -17,6 +17,8 @@ import {
   effectiveSubmissionStatus,
   isPublishedArchive,
   isReviewableStatus,
+  portfolioMonthFilter,
+  portfolioVisibleStatusWhere,
 } from "./submission-lifecycle";
 import { syncDesignEnrollmentRoles } from "./design-track-roles";
 
@@ -335,18 +337,12 @@ export async function handleUserPublicProfile(
   const now = new Date();
   const phase = getMonthlyPhase(now);
   const currentMonth = monthKey(now);
-  const monthFilter =
-    phase === "PUBLISH" || phase === "POST_PUBLISH"
-      ? { lte: currentMonth }
-      : { lt: currentMonth };
+  const monthFilter = portfolioMonthFilter(phase, currentMonth);
 
   const submissionRows = await prisma.submission.findMany({
     where: {
       userId: user.id,
-      OR: [
-        { submissionStatus: "PUBLISHED" },
-        { AND: [{ submissionStatus: null }, { revealed: true }] },
-      ],
+      ...portfolioVisibleStatusWhere(),
       month: monthFilter,
     },
     orderBy: [{ month: "desc" }, { votes: "desc" }, { createdAt: "desc" }],

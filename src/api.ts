@@ -5,6 +5,10 @@ import { getMonthlyPhase, monthKey } from "./time";
 import { getPrisma } from "./db";
 import { normalizeTrackParam } from "./tracks";
 import {
+  portfolioMonthFilter,
+  portfolioVisibleStatusWhere,
+} from "./submission-lifecycle";
+import {
   corsHeaders,
   jsonResponse,
   handleMe,
@@ -328,14 +332,8 @@ async function portfolioResponse(
 ): Promise<Response> {
   const rows = await prisma.submission.findMany({
     where: {
-      OR: [
-        { submissionStatus: "PUBLISHED" },
-        { AND: [{ submissionStatus: null }, { revealed: true }] },
-      ],
-      month:
-        phase === "PUBLISH" || phase === "POST_PUBLISH"
-          ? { lte: currentMonth }
-          : { lt: currentMonth },
+      ...portfolioVisibleStatusWhere(),
+      month: portfolioMonthFilter(phase, currentMonth),
     },
     include: {
       user: {
